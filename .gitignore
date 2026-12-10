@@ -1,0 +1,56 @@
+# Dependencies
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Build artifacts
+dist/
+build/
+*.o
+*.a
+*.so
+*.exe
+qnx/bin/
+qnx/out/
+*.elf
+
+# Runtime / local data
+*.db
+*.sqlite
+*.sqlite3
+backend/data/
+.env
+.env.*
+!.env.example
+*.log
+
+# IDE / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Test / coverage
+.coverage
+htmlcov/
+coverage/
+playwright-report/
+test-results/
+
+# Vercel
+.vercel/
+
+# Secrets
+credentials.json
+*.pem
+*.key
+
+*.tsbuildinfo
+

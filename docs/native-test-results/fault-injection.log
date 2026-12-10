@@ -1,0 +1,2 @@
+Status: NOT RUN on native target.
+HOST_SIM fault injection is covered by tests/ and docs/screenshots/e2e-*.png — those are host simulation only.

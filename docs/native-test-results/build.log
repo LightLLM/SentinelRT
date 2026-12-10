@@ -1,0 +1,6 @@
+Status: NOT RUN
+Reason: QNX SDP 8.0 / qcc unavailable on host and WSL at capture time.
+Intended command after SDP install:
+  source ~/qnx800/qnxsdp-env.sh   # or Windows equivalent from QSC
+  cd qnx && make qnx
+No build stdout/stderr captured — refusing to fabricate compiler output.

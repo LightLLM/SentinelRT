@@ -1,0 +1,1 @@
+Status: NOT RUN — requires timer_create + SIGEV_PULSE_INIT on QNX target.

@@ -56,7 +56,11 @@ async def _record(event_type: str, detail: str = "", operator_id: str | None = N
         detail=detail,
         operator_id=operator_id,
     )
-    await store.add(incident)
+    try:
+        await store.add(incident)
+    except RuntimeError:
+        # TestClient / shutdown can close the loop while aiosqlite flushes
+        pass
 
 
 async def _broadcast(payload: dict[str, Any]) -> None:

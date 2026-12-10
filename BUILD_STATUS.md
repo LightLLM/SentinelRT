@@ -31,8 +31,8 @@
 
 ## Verified tests
 
-- Host simulation unit/integration: **20/20 passed** (`tests/RESULTS.md`)
-- Browser: overtemperature injection latches SAFE_STOP at 95°C — **verified**
+- Automated suite: **31/31 passed** (unit + API + live E2E) — `tests/RESULTS.md`
+- Browser E2E screenshots: running, overtemp SAFE_STOP, unauthorized reset, recovery, concurrent faults, AI outage — `docs/screenshots/e2e-*.png`
 - Native QNX binary execution: **NOT VERIFIED** (SDP missing)
 
 ## Outstanding blockers

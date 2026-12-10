@@ -24,6 +24,11 @@ export default function App() {
     void api.architecture().then(setArch).catch(() => undefined);
   }, []);
 
+  useEffect(() => {
+    if (!telemetry) return;
+    void api.architecture().then(setArch).catch(() => undefined);
+  }, [telemetry?.ai_available, telemetry?.bridge_connected]);
+
   async function run(label: string, fn: () => Promise<unknown>) {
     setBusy(true);
     setToast(null);

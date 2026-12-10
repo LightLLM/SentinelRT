@@ -1,6 +1,7 @@
 # SentinelRT — Build Status
 
 **Last updated:** 2026-12-09  
+**Git:** push after this compliance cycle (see `git log -1`)  
 **Competition:** [QNX Everywhere Hackathon](https://qnx.devpost.com)  
 **Deadline:** 2026-12-15 11:00 AM PT | **Internal target:** 2026-12-13
 
@@ -8,46 +9,35 @@
 
 | Tool | Status |
 |------|--------|
-| Python 3.11 | Available |
-| Node.js 24 / npm 11 | Available |
-| Git / GitHub CLI | Available (`gh` authenticated as LightLLM) |
-| QNX SDP 8.0 / `qcc` | **Not installed on host PATH** |
-| QEMU QNX target | **Not available** |
-| Port 8000 | Occupied by Splunk — API uses **8080** |
+| Python 3.11 / Node 24 / gh | Available |
+| WSL2 Ubuntu | Present |
+| QNX SDP 8.0 / `qcc` | **MISSING** (Windows + WSL) |
+| QEMU | **MISSING** on Windows PATH |
+| API port | **8080** (8000 = Splunk) |
 
-**Blocker:** Native QNX cross-compile and virtual-target execution require QNX SDP 8.0. Host-side simulation mirrors the same IPC/fault protocol and is clearly labeled. Native sources under `qnx/` use real QNX message-passing APIs (`ChannelCreate`, `ConnectAttach`, `MsgSend`/`MsgReceive`/`MsgReply`, timer pulses).
+## Host verification (re-run)
 
-## Completed
+- Command: `backend\.venv\Scripts\python.exe -m pytest tests/ -v`
+- Result: **31 passed** — log: `docs/native-test-results/host-pytest-rerun.log`
 
-- [x] Repository initialized
-- [x] Project scaffold (QNX engine, FastAPI backend, React dashboard)
-- [x] Host-side QNX protocol simulator (telemetry, faults, safe-stop, reset)
-- [x] FastAPI + SQLite + WebSockets backend (port 8080)
-- [x] React/Vite industrial mission-control dashboard
-- [x] Automated pytest suite — **20 passed** (HOST_SIM)
-- [x] Competition docs (README, architecture, Devpost draft, demo script, tutorial)
-- [x] Browser QA: live WS, overtemp → SAFE_STOP, recovery recommendations, architecture panel
-- [x] Frontend production build (`npm run build`)
+## Native QNX
 
-## Verified tests
+| Item | Status |
+|------|--------|
+| Source IPC/watchdog/fault latch | Implemented (hardened 2026-12-09) |
+| Cross-compile | **BLOCKED** |
+| Target execution | **BLOCKED** |
+| Evidence dir | `docs/native-test-results/` (honest NOT RUN / BLOCKED files) |
 
-- Automated suite: **31/31 passed** (unit + API + live E2E) — `tests/RESULTS.md`
-- Browser E2E screenshots: running, overtemp SAFE_STOP, unauthorized reset, recovery, concurrent faults, AI outage — `docs/screenshots/e2e-*.png`
-- Native QNX binary execution: **NOT VERIFIED** (SDP missing)
+Owner install steps: `docs/QNX_INSTALL_OWNER_STEPS.md`
 
-## Outstanding blockers
+## Submission
 
-1. Install QNX SDP 8.0 + QEMU target to cross-compile and measure native latency.
-2. Optional Vercel: frontend-only deploy possible; needs separately hosted API + `VITE_API_URL` / `VITE_WS_URL`.
-
-## Execution mode labels
-
-| Mode | Meaning |
-|------|---------|
-| `NATIVE_QNX` | Running on QNX 8.0 target via SDP toolchain |
-| `HOST_SIM` | Protocol-compatible simulator on Windows/Linux host |
+- Matrix: `docs/SUBMISSION_READINESS.md` → **NOT READY** for final submit (native + owner gates)
+- Devpost package (existing project only): `docs/DEVPOST_FINAL.md`
+- Approvals: `docs/OWNER_APPROVALS.md`
 
 ## Local URLs
 
-- Dashboard: http://127.0.0.1:5173
-- API: http://127.0.0.1:8080/api/health
+- Dashboard: http://127.0.0.1:5173  
+- API: http://127.0.0.1:8080/api/health  

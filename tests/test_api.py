@@ -1,14 +1,18 @@
 """API integration tests against FastAPI TestClient."""
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
 import pytest
-from fastapi.testclient import TestClient
 
 ROOT = Path(__file__).resolve().parents[1]
+# Isolate from the live server's SQLite file before importing the app
+os.environ["SENTINEL_DB"] = str(ROOT / "backend" / "data" / "sentinel-pytest.db")
 sys.path.insert(0, str(ROOT / "backend"))
+
+from fastapi.testclient import TestClient
 
 from app.main import app, engine
 

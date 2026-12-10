@@ -50,6 +50,8 @@ class QnxEngineSim:
         self.latency_samples: Deque[int] = deque(maxlen=5000)
         self.bridge_connected = True
         self.ai_available = True
+        self.execution_mode = "HOST_SIM"
+        self.telemetry_stale = False
         self._hb_fail = False
         self._force_temp: Optional[float] = None
         self._force_vib: Optional[float] = None
@@ -144,7 +146,7 @@ class QnxEngineSim:
                 state=self.state,
                 safe_stop_latched=self.safe_stop_latched,
                 cell_name=self.cell_name,
-                execution_mode="HOST_SIM",
+                execution_mode=self.execution_mode,
                 latency_ns=self.latency_samples[-1] if self.latency_samples else None,
                 bridge_connected=self.bridge_connected,
                 ai_available=self.ai_available,

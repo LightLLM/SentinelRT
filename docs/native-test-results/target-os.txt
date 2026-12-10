@@ -1,0 +1,6 @@
+Status: NOT CAPTURED
+No QNX target was reachable. Expected after QSTI/QEMU or hardware boot:
+  uname -a
+  cat /etc/system/qnx.version   # if present on image
+  pidin info
+Refusing to invent OS version strings.

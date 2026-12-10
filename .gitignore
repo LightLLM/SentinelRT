@@ -25,6 +25,8 @@ qnx/out/
 *.sqlite
 *.sqlite3
 backend/data/
+*.db
+*.db-*
 .env
 .env.*
 !.env.example

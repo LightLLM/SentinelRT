@@ -67,9 +67,18 @@ export default function App() {
           <span className={`pill ${t?.ai_available ? "ok" : "warn"}`}>
             <span className="dot" /> AI {t?.ai_available ? "online" : "fallback"}
           </span>
-          <span className="pill">
+          <span
+            className={`pill ${
+              mode === "NATIVE_QNX" ? "ok" : mode === "DISCONNECTED" ? "danger" : ""
+            }`}
+          >
             <span className="dot" /> {mode}
           </span>
+          {t?.telemetry_stale ? (
+            <span className="pill warn">
+              <span className="dot" /> Stale telemetry
+            </span>
+          ) : null}
         </div>
       </header>
 

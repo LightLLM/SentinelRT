@@ -2,8 +2,7 @@
  * SentinelRT — Industrial Real-Time Fault Detection and Recovery
  * QNX 8.0 native engine public API and shared protocol definitions.
  *
- * This software is a demonstration / hackathon prototype.
- * It is NOT a certified industrial safety system.
+ * Demonstration / hackathon prototype — NOT a certified industrial safety system.
  */
 #ifndef SENTINEL_RT_H
 #define SENTINEL_RT_H
@@ -11,16 +10,27 @@
 #include <stdint.h>
 #include <stdbool.h>
 
+#ifdef __QNX__
+#include <sys/neutrino.h>
+#else
+/* Host builds must not require Neutrino pulse constants */
+#ifndef _PULSE_CODE_MINAVAIL
+#define _PULSE_CODE_MINAVAIL 0
+#endif
+#endif
+
 #ifdef __cplusplus
 extern "C" {
 #endif
 
 #define SRT_PROTOCOL_VERSION 1
 #define SRT_MAX_CELL_NAME    32
+#define SRT_CHANNEL_NAME     "sentinelrt.engine"
+#define SRT_SUPERVISOR_TOKEN 0xA11CED00u
+
 #define SRT_PULSE_CODE_TIMER  (_PULSE_CODE_MINAVAIL + 1)
 #define SRT_PULSE_CODE_WATCH  (_PULSE_CODE_MINAVAIL + 2)
 
-/* Fault bit flags — latched until cleared + authorized reset */
 #define SRT_FAULT_NONE           0u
 #define SRT_FAULT_OVERTEMP       (1u << 0)
 #define SRT_FAULT_VIBRATION      (1u << 1)
@@ -39,7 +49,8 @@ typedef enum {
     SRT_MSG_TELEMETRY = 100,
     SRT_MSG_COMMAND   = 101,
     SRT_MSG_STATUS    = 102,
-    SRT_MSG_LATENCY   = 103
+    SRT_MSG_LATENCY   = 103,
+    SRT_MSG_HANDSHAKE = 104
 } srt_msg_type_t;
 
 typedef enum {
@@ -48,8 +59,11 @@ typedef enum {
     SRT_CMD_STOP,
     SRT_CMD_INJECT_FAULT,
     SRT_CMD_CLEAR_FAULT,
-    SRT_CMD_RESET,          /* requires supervisor authorization flag */
-    SRT_CMD_SET_THRESHOLDS
+    SRT_CMD_RESET,
+    SRT_CMD_SET_THRESHOLDS,
+    SRT_CMD_GET_TELEMETRY,
+    SRT_CMD_HANDSHAKE,
+    SRT_CMD_SHUTDOWN
 } srt_cmd_t;
 
 typedef struct {
@@ -63,7 +77,7 @@ typedef struct {
 
 typedef struct {
     uint32_t seq;
-    int64_t  mono_ns;          /* CLOCK_MONOTONIC */
+    int64_t  mono_ns;
     float    temperature_c;
     float    vibration_rms;
     uint32_t heartbeat_age_ms;
@@ -75,8 +89,8 @@ typedef struct {
 
 typedef struct {
     srt_cmd_t cmd;
-    uint32_t  fault_mask;      /* for inject / clear */
-    uint32_t  auth_token;      /* non-zero = supervisor authorized */
+    uint32_t  fault_mask;
+    uint32_t  auth_token;
     srt_thresholds_t thresholds;
 } srt_command_t;
 
@@ -89,13 +103,15 @@ typedef struct {
     srt_state_t state;
     bool     safe_stop_latched;
     bool     accepted;
+    uint32_t protocol_version;
     char     message[64];
+    srt_telemetry_t telemetry; /* filled for GET_TELEMETRY / HANDSHAKE */
 } srt_status_reply_t;
 
-/* Core modules */
 int  srt_ipc_server_init(int *chid_out);
 int  srt_ipc_client_attach(int *coid_out);
 void srt_ipc_shutdown(int chid, int coid);
+int  srt_ipc_send_command(int coid, const srt_command_t *cmd, srt_status_reply_t *reply);
 
 int64_t srt_mono_ns(void);
 

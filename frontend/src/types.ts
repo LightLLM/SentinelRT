@@ -21,6 +21,8 @@ export interface Telemetry {
   latency_ns: number | null;
   bridge_connected: boolean;
   ai_available: boolean;
+  telemetry_stale?: boolean;
+  native_handshake_detail?: string;
 }
 
 export interface Incident {

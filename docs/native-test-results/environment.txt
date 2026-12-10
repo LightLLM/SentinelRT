@@ -1,0 +1,40 @@
+SentinelRT — Host environment capture
+Captured: 2026-12-09 (America/Los_Angeles)
+Git commit at capture time: dcd0f26 (will update after this compliance push)
+
+=== Host OS ===
+Windows 10 build 26300 (win32)
+Hypervisor detected: yes (Hyper-V / VBS running)
+
+=== Toolchain inventory ===
+Python: 3.11.15
+Node.js: v24.13.0
+npm: 11.17.0
+Git: 2.55.0.windows.3
+GitHub CLI: 2.101.0
+WSL: Ubuntu (WSL2) present — STATE was Stopped at first check; started for probe
+
+=== QNX SDP 8.0 ===
+qcc: MISSING
+q++: MISSING
+QNX_HOST: unset
+QNX_TARGET: unset
+QNX_CONFIGURATION: unset
+PATH entries matching qnx/QNX: none
+Filesystem search (C:\, D:\, user profile, Program Files): no SDP install found
+WSL probe: no qcc; no /opt/*/qnx*; QNX_HOST empty
+
+=== QEMU ===
+qemu-system-x86_64: MISSING on Windows host PATH
+QSTI for QEMU (official): supported on Ubuntu 22.04 / 24.04 only per QNX Everywhere docs
+
+=== Conclusion ===
+NATIVE_QNX cross-compile and target execution: BLOCKED
+Cause: QNX Software Development Platform 8.0 not installed; myQNX license not present on this host.
+Required owner action: create/login myQNX, accept QNX Everywhere non-commercial license, install QNX Software Center + SDP 8.0, then (recommended) install QSTI for QEMU on Ubuntu 22.04/24.04 (native or WSL2 Ubuntu).
+
+Official entry points:
+- https://qnx.software/en/developers/get-started/qnx-everywhere
+- https://www.qnx.com/getqnx
+- https://www.qnx.com/developers/docs/8.0/com.qnx.doc.qnxsdp.quickstart/topic/install_host.html
+- https://www.qnx.com/developers/docs/qnxeverywhere/com.qnx.doc.target_images/topic/qsti_qemu/about.html

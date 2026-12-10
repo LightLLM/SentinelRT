@@ -1,0 +1,13 @@
+Status: BLOCKED — QNX compiler not available
+
+Attempted:
+  where.exe qcc
+  Get-Command qcc
+  wsl -e bash -lc "which qcc; echo QNX_HOST=$QNX_HOST"
+
+Result:
+  qcc not found on Windows PATH
+  qcc not found inside WSL Ubuntu
+  No QNX_HOST / QNX_TARGET environment
+
+No compiler --version output can be captured until SDP 8.0 is installed.

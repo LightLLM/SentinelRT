@@ -1,13 +1,19 @@
 """SQLite incident store."""
 from __future__ import annotations
 
+import os
 import aiosqlite
 from pathlib import Path
 from typing import Optional
 
 from .protocol import Incident, MachineState
 
-DEFAULT_DB = Path(__file__).resolve().parent.parent / "data" / "sentinel.db"
+DEFAULT_DB = Path(
+    os.environ.get(
+        "SENTINEL_DB",
+        str(Path(__file__).resolve().parent.parent / "data" / "sentinel.db"),
+    )
+)
 
 
 SCHEMA = """
@@ -39,7 +45,8 @@ class IncidentStore:
             await db.commit()
 
     async def add(self, incident: Incident) -> int:
-        async with aiosqlite.connect(self.path) as db:
+        async with aiosqlite.connect(self.path, timeout=30.0) as db:
+            await db.execute("PRAGMA journal_mode=WAL")
             cur = await db.execute(
                 """
                 INSERT INTO incidents (

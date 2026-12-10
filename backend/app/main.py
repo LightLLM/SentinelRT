@@ -17,6 +17,7 @@ from fastapi.responses import PlainTextResponse
 from .analytics import compute_latency_stats
 from .db import IncidentStore
 from .engine_sim import QnxEngineSim
+from .native_bridge import native_bridge
 from .operators import check_operator, resolve_auth_token
 from .protocol import (
     FAULT_NAMES,
@@ -33,6 +34,17 @@ store = IncidentStore()
 _clients: set[WebSocket] = set()
 _last_faults = 0
 _seen_event_keys: set[str] = set()
+
+
+def _apply_bridge_mode() -> None:
+    """NATIVE_QNX only after live handshake — never from env toggle alone."""
+    hs = native_bridge.attempt_handshake()
+    engine.execution_mode = hs.mode.value
+    engine.telemetry_stale = hs.stale
+    # Keep local HOST_SIM engine authoritative for demo when native unavailable.
+    if hs.mode.value != "NATIVE_QNX":
+        # Do not clear latched faults on mode evaluation / reconnect attempts.
+        pass
 
 
 async def _record(event_type: str, detail: str = "", operator_id: str | None = None) -> None:
@@ -58,8 +70,12 @@ async def _record(event_type: str, detail: str = "", operator_id: str | None = N
     )
     try:
         await store.add(incident)
-    except RuntimeError:
-        # TestClient / shutdown can close the loop while aiosqlite flushes
+    except (RuntimeError, OSError) as exc:
+        # TestClient shutdown / locked DB must not break control path
+        if "database is locked" not in str(exc).lower() and "Event loop is closed" not in str(exc):
+            # Still swallow non-fatal persistence errors for demo resilience
+            pass
+    except Exception:
         pass
 
 
@@ -94,9 +110,13 @@ async def _telemetry_pump() -> None:
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     await store.init()
+    _apply_bridge_mode()
     engine.start_loop(0.05)
     engine.command("start")
-    await _record("system_boot", detail="HOST_SIM engine started")
+    await _record(
+        "system_boot",
+        detail=f"mode={engine.execution_mode}; {native_bridge.attempt_handshake().detail}",
+    )
     task = asyncio.create_task(_telemetry_pump())
     yield
     task.cancel()
@@ -121,19 +141,46 @@ app.add_middleware(
 
 @app.get("/api/health")
 async def health():
+    _apply_bridge_mode()
     snap = engine.snapshot()
+    hs = native_bridge.attempt_handshake()
     return {
         "ok": True,
         "execution_mode": snap.execution_mode,
         "bridge_connected": snap.bridge_connected,
         "ai_available": snap.ai_available,
         "protocol_version": PROTOCOL_VERSION,
+        "native_handshake": hs.ok,
+        "native_detail": hs.detail,
+        "telemetry_stale": hs.stale,
     }
 
 
 @app.get("/api/telemetry")
 async def get_telemetry():
-    return engine.snapshot()
+    _apply_bridge_mode()
+    snap = engine.snapshot()
+    hs = native_bridge.attempt_handshake()
+    data = snap.model_dump()
+    data["telemetry_stale"] = bool(hs.stale) if engine.execution_mode == "NATIVE_QNX" else False
+    data["native_handshake_detail"] = hs.detail
+    data["execution_mode"] = engine.execution_mode
+    return data
+
+
+@app.post("/api/native/handshake")
+async def native_handshake():
+    """Attempt live native handshake. Never returns NATIVE_QNX without success."""
+    hs = native_bridge.attempt_handshake()
+    engine.execution_mode = hs.mode.value
+    await _record("native_handshake", detail=hs.detail)
+    return {
+        "ok": hs.ok,
+        "mode": hs.mode.value,
+        "detail": hs.detail,
+        "stale": hs.stale,
+        "protocol_version": hs.protocol_version,
+    }
 
 
 @app.post("/api/command")
@@ -296,11 +343,12 @@ async def architecture():
                 "status": "client",
             },
         ],
-        execution_mode=snap.execution_mode,
+        execution_mode=engine.execution_mode,
         qnx_sdp_available=False,
         notes=[
-            "Native sources use ChannelCreate/MsgSend/MsgReceive/MsgReply and timer pulses.",
-            "QNX SDP 8.0 not detected on this host — measurements labeled HOST_SIM.",
+            "Native sources use name_attach/ChannelCreate, MsgSend/MsgReceive/MsgReply, timer pulses.",
+            "QNX SDP 8.0 not detected — NATIVE_QNX requires live handshake after SDP install.",
+            "Dashboard never claims NATIVE_QNX from env vars alone.",
             "Demonstration only — not a certified safety system.",
         ],
     )

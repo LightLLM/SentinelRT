@@ -55,6 +55,8 @@ class Telemetry(BaseModel):
     latency_ns: Optional[int] = None
     bridge_connected: bool = True
     ai_available: bool = True
+    telemetry_stale: bool = False
+    native_handshake_detail: str = ""
 
 
 class CommandRequest(BaseModel):

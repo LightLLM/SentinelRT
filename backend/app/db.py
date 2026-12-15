@@ -8,12 +8,16 @@ from typing import Optional
 
 from .protocol import Incident, MachineState
 
-DEFAULT_DB = Path(
-    os.environ.get(
-        "SENTINEL_DB",
-        str(Path(__file__).resolve().parent.parent / "data" / "sentinel.db"),
-    )
-)
+def _default_db_path() -> Path:
+    """Prefer writable storage; Vercel serverless FS is read-only except /tmp."""
+    if os.environ.get("SENTINEL_DB"):
+        return Path(os.environ["SENTINEL_DB"])
+    if os.environ.get("VERCEL") or os.environ.get("AWS_LAMBDA_FUNCTION_NAME"):
+        return Path("/tmp/sentinelrt/sentinel.db")
+    return Path(__file__).resolve().parent.parent / "data" / "sentinel.db"
+
+
+DEFAULT_DB = _default_db_path()
 
 
 SCHEMA = """
@@ -35,12 +39,20 @@ CREATE INDEX IF NOT EXISTS idx_incidents_ts ON incidents(ts_ns);
 
 
 class IncidentStore:
-    def __init__(self, path: Path = DEFAULT_DB) -> None:
-        self.path = path
-        self.path.parent.mkdir(parents=True, exist_ok=True)
+    def __init__(self, path: Path | None = None) -> None:
+        self.path = path or _default_db_path()
+
+    def _ensure_dir(self) -> None:
+        try:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+        except OSError:
+            # Fall back to /tmp when package dir is read-only (Vercel)
+            self.path = Path("/tmp/sentinelrt/sentinel.db")
+            self.path.parent.mkdir(parents=True, exist_ok=True)
 
     async def init(self) -> None:
-        async with aiosqlite.connect(self.path) as db:
+        self._ensure_dir()
+        async with aiosqlite.connect(self.path, timeout=30.0) as db:
             await db.executescript(SCHEMA)
             await db.commit()
 

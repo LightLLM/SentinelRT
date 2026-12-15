@@ -3,6 +3,7 @@
  * QNX 8.0 native engine public API and shared protocol definitions.
  *
  * Demonstration / hackathon prototype — NOT a certified industrial safety system.
+ * All actuator/safe-stop behavior is SIMULATED only.
  */
 #ifndef SENTINEL_RT_H
 #define SENTINEL_RT_H
@@ -13,7 +14,6 @@
 #ifdef __QNX__
 #include <sys/neutrino.h>
 #else
-/* Host builds must not require Neutrino pulse constants */
 #ifndef _PULSE_CODE_MINAVAIL
 #define _PULSE_CODE_MINAVAIL 0
 #endif
@@ -28,6 +28,9 @@ extern "C" {
 #define SRT_CHANNEL_NAME     "sentinelrt.engine"
 #define SRT_SUPERVISOR_TOKEN 0xA11CED00u
 
+/* Demo operator token — inject/clear only; cannot reset/start after latch/shutdown */
+#define SRT_OPERATOR_TOKEN   0x0DEA7001u
+
 #define SRT_PULSE_CODE_TIMER  (_PULSE_CODE_MINAVAIL + 1)
 #define SRT_PULSE_CODE_WATCH  (_PULSE_CODE_MINAVAIL + 2)
 
@@ -35,6 +38,15 @@ extern "C" {
 #define SRT_FAULT_OVERTEMP       (1u << 0)
 #define SRT_FAULT_VIBRATION      (1u << 1)
 #define SRT_FAULT_HEARTBEAT_LOSS (1u << 2)
+
+#define SRT_TEMP_LIMIT_MIN_C     0.0f
+#define SRT_TEMP_LIMIT_MAX_C     200.0f
+#define SRT_VIB_LIMIT_MIN        0.0f
+#define SRT_VIB_LIMIT_MAX        100.0f
+#define SRT_HB_TIMEOUT_MIN_MS    50u
+#define SRT_HB_TIMEOUT_MAX_MS    60000u
+#define SRT_RECV_TIMEOUT_MS      200u
+#define SRT_WATCHDOG_PERIOD_MS   50u
 
 typedef enum {
     SRT_STATE_BOOT = 0,
@@ -105,7 +117,7 @@ typedef struct {
     bool     accepted;
     uint32_t protocol_version;
     char     message[64];
-    srt_telemetry_t telemetry; /* filled for GET_TELEMETRY / HANDSHAKE */
+    srt_telemetry_t telemetry;
 } srt_status_reply_t;
 
 int  srt_ipc_server_init(int *chid_out);
@@ -127,8 +139,11 @@ bool srt_safe_stop_reset(srt_telemetry_t *t, uint32_t auth_token);
 
 void srt_state_transition(srt_telemetry_t *t, srt_state_t next);
 
-int  srt_watchdog_arm(int chid, int *timer_id_out, uint32_t period_ms);
-void srt_watchdog_disarm(int timer_id);
+bool srt_thresholds_valid(const srt_thresholds_t *th);
+
+/* Watchdog retains ConnectAttach coid until disarm */
+int  srt_watchdog_arm(int chid, int *timer_id_out, int *pulse_coid_out, uint32_t period_ms);
+void srt_watchdog_disarm(int timer_id, int pulse_coid);
 
 #ifdef __cplusplus
 }

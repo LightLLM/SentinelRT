@@ -1,0 +1,2 @@
+status,note
+BLOCKED,No native IPC observations. Do not substitute HOST_SIM latencies.

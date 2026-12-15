@@ -1,5 +1,20 @@
 #include "sentinel_rt.h"
 #include <string.h>
+#include <math.h>
+
+bool srt_thresholds_valid(const srt_thresholds_t *th) {
+    if (!th) return false;
+    if (!(th->temp_limit_c >= SRT_TEMP_LIMIT_MIN_C && th->temp_limit_c <= SRT_TEMP_LIMIT_MAX_C))
+        return false;
+    if (!(th->vibration_limit >= SRT_VIB_LIMIT_MIN && th->vibration_limit <= SRT_VIB_LIMIT_MAX))
+        return false;
+    if (th->heartbeat_timeout_ms < SRT_HB_TIMEOUT_MIN_MS ||
+        th->heartbeat_timeout_ms > SRT_HB_TIMEOUT_MAX_MS)
+        return false;
+    if (!isfinite(th->temp_limit_c) || !isfinite(th->vibration_limit))
+        return false;
+    return true;
+}
 
 void srt_state_transition(srt_telemetry_t *t, srt_state_t next) {
     /* Deterministic transitions only */

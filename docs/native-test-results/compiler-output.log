@@ -1,0 +1,3 @@
+Status: NOT RUN — qcc unavailable
+Command attempted conceptually: qcc -V ; make check-env ; make qnx ; make client
+Result: BLOCKED (SDP 8.0 not installed on Windows or WSL as of 2026-12-14)

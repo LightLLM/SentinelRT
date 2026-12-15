@@ -56,3 +56,4 @@ credentials.json
 
 *.tsbuildinfo
 
+.vercel

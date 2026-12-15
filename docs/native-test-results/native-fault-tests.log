@@ -1,0 +1,2 @@
+Status: NOT RUN on native QNX target.
+HOST_SIM fault matrix covered by pytest (31 passed on 2026-12-14 with API up; 0 skipped).

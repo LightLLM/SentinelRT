@@ -57,3 +57,7 @@ credentials.json
 *.tsbuildinfo
 
 .vercel
+
+# Demo build scratch
+docs/demo/_work/
+

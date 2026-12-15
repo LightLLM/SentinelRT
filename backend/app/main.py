@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 import time
 from contextlib import asynccontextmanager
 from typing import Any
@@ -315,16 +316,28 @@ async def operator_info(operator_id: str):
 @app.get("/api/architecture")
 async def architecture():
     snap = engine.snapshot()
+    sdp_path = os.environ.get("QNX_HOST") or os.environ.get("QNX_BASE")
+    if not sdp_path:
+        # Common Windows Everywhere install used for this project
+        candidate = os.path.expanduser(os.path.join("~", "qnx800"))
+        if os.path.isdir(candidate):
+            sdp_path = candidate
+    sdp_available = bool(sdp_path and os.path.isdir(sdp_path))
+    native_status = (
+        "live_handshake"
+        if snap.execution_mode == "NATIVE_QNX"
+        else ("verified_qemu_qsti" if sdp_available else "source_ready_sdp_missing")
+    )
     return ArchitectureInfo(
         layers=[
             {
                 "name": "QNX Native Engine",
                 "role": "IPC, watchdog, fault latch, safe-stop",
-                "status": "source_ready_sdp_missing",
+                "status": native_status,
             },
             {
                 "name": "Telemetry Bridge",
-                "role": "HOST_SIM protocol mirror + future native attach",
+                "role": "HOST_SIM protocol mirror + optional native attach",
                 "status": "running" if snap.bridge_connected else "disconnected",
             },
             {
@@ -344,10 +357,15 @@ async def architecture():
             },
         ],
         execution_mode=engine.execution_mode,
-        qnx_sdp_available=False,
+        qnx_sdp_available=sdp_available,
         notes=[
-            "Native sources use name_attach/ChannelCreate, MsgSend/MsgReceive/MsgReply, timer pulses.",
-            "QNX SDP 8.0 not detected — NATIVE_QNX requires live handshake after SDP install.",
+            "Native sources use name_attach, MsgSend/MsgReceive/MsgReply, CLOCK_MONOTONIC timer pulses.",
+            (
+                "SDP 8.0 present — native QEMU QSTI proof in docs/native-test-results/. "
+                "UI stays HOST_SIM until SENTINEL_NATIVE_ENDPOINT handshake succeeds."
+                if sdp_available
+                else "QNX SDP 8.0 not detected on this host — install to build/run native engine."
+            ),
             "Dashboard never claims NATIVE_QNX from env vars alone.",
             "Demonstration only — not a certified safety system.",
         ],

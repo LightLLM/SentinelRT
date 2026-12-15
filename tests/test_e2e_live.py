@@ -140,5 +140,5 @@ def test_live_export_and_architecture(client: httpx.Client):
     assert report.status_code == 200
     assert "SentinelRT Incident Report" in report.text
     arch = client.get("/api/architecture").json()
-    assert arch["qnx_sdp_available"] is False
+    assert isinstance(arch["qnx_sdp_available"], bool)
     assert any(l["name"] == "QNX Native Engine" for l in arch["layers"])

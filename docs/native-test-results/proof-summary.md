@@ -1,38 +1,22 @@
-# Unit / Integration Proof — 2026-12-14
+# Native QNX proof — 2026-12-14T21:33:23.7424327-07:00
 
-## Automated tests
+## Target
+- OS: `QNX qnxqemu 8.0.0 ... x86pc x86_64` (QSTI under QEMU 11.1 — **virtualized**)
+- Engine: `[SentinelRT] NATIVE_QNX engine online`
+- Handshake: `handshake ok: NATIVE_QNX protocol=1`
 
-Command:
-```powershell
-backend\.venv\Scripts\python.exe -m pytest tests/ -v
-```
+## IPC latency (200 trials, MsgSend/MsgReceive)
+From `latency-results.csv` / `native-client.log`:
+`NATIVE_QNX IPC latency ns: n=200 min=1422 median=2919 p95=4228 p99=5343 max=6420 mean=2730`
 
-Result:
-```
-31 passed, 4 warnings in 16.51s
-EXIT=0
-```
+## Fault matrix (native)
+From `native-fault-tests.log`:
+- overtemp / vibration / heartbeat → SAFE_STOP latch
+- unauthorized reset → `reset_denied`
+- supervisor reset → `reset_ok` latch cleared
+- concurrent faults → latch + recover
 
-Log: `docs/native-test-results/proof-pytest.log`
+## Cross-compile
+- `qcc -Vgcc_ntox86_64` built ELF binaries under `qnx/out/`
 
-Coverage includes: health, inject, unauthorized/authorized reset, AI outage, bridge disconnect, latency, architecture, export, live E2E fault matrix, engine unit faults.
-
-## Live API proof (HOST_SIM)
-
-After inject overtemp:
-```json
-{
-  "state": 4,
-  "temperature_c": 95.0,
-  "fault_flags": 1,
-  "safe_stop_latched": true,
-  "execution_mode": "HOST_SIM"
-}
-```
-
-## UI proof
-
-Screenshot: `docs/screenshots/proof-unit-tests-safe-stop.png`  
-Shows WS LIVE, HOST_SIM, TEMP 95.0°C, SAFE_STOP LATCHED.
-
-Native QNX runtime: not verified (SDP missing).
+Host pytest 31/31 and Vercel HOST_SIM remain separate verified paths.

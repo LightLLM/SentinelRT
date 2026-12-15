@@ -1,2 +1,2 @@
-Status: NOT RUN — no QNX target / no binary
-Intended: ./sentinel_rt_qnx &
+[SentinelRT] NATIVE_QNX engine online name=sentinelrt.engine chid=1 (SIMULATION ONLY — not a certified safety system)
+pidin: sentinel_rt_qnx RECEIVE on channel

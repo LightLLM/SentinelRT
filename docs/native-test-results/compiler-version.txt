@@ -1,13 +1,17 @@
-Status: BLOCKED — QNX compiler not available
-
-Attempted:
-  where.exe qcc
-  Get-Command qcc
-  wsl -e bash -lc "which qcc; echo QNX_HOST=$QNX_HOST"
-
-Result:
-  qcc not found on Windows PATH
-  qcc not found inside WSL Ubuntu
-  No QNX_HOST / QNX_TARGET environment
-
-No compiler --version output can be captured until SDP 8.0 is installed.
+﻿cmd : cc: targets available in C:/Users/mnisa/qnx800/host/win64/x86_64/etc/qcc:
+At C:\Users\mnisa\AppData\Local\Temp\ps-script-5ea6e891-a54a-4428-b51d-847a7b30b790.ps1:698 char:1
++ cmd /c "call C:\Users\mnisa\qnx800\qnxsdp-env.bat >nul && qcc -V" 2>& ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (cc: targets ava...x86_64/etc/qcc::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+	12.2.0,gcc_ntoaarch64le
+	12.2.0,gcc_ntoaarch64le_cxx
+	12.2.0,gcc_ntoaarch64le_gpp
+	12.2.0,gcc_ntox86_64	(default)
+	12.2.0,gcc_ntox86_64_cxx
+	12.2.0,gcc_ntox86_64_gpp
+Status: AVAILABLE — QNX SDP 8.0 + qcc present
+QNX_HOST=C:/Users/mnisa/qnx800/host/win64/x86_64
+QNX_TARGET=C:/Users/mnisa/qnx800/target/qnx
+Default: gcc_ntox86_64

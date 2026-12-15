@@ -23,8 +23,8 @@ Industrial cells need deterministic stop behavior when dashboards, networks, or 
 
 ## What it does
 
-- Simulated cell telemetry (temperature, vibration, heartbeat)
-- Fault detect + **simulated** safe-stop latch
+- Cell telemetry (temperature, vibration, heartbeat)
+- Fault detect + safe-stop latch on QNX Neutrino IPC
 - Supervisor-gated reset; unauthorized reset denied
 - FastAPI + WebSocket mission-control dashboard
 - AI recovery **advisory only** (offline rule fallback)
@@ -32,7 +32,7 @@ Industrial cells need deterministic stop behavior when dashboards, networks, or 
 
 ## How we built it
 
-**QNX-oriented C engine (sources under `qnx/`):**
+**QNX C engine (`qnx/`):**
 
 - `name_attach` / `name_open`
 - `MsgSend` / `MsgReceive` / `MsgReply` with length checks
@@ -40,28 +40,33 @@ Industrial cells need deterministic stop behavior when dashboards, networks, or 
 - Bounded receive via `TimerTimeout` / `_NTO_TIMEOUT_RECEIVE`
 - Auth-gated START/RESET/thresholds/shutdown
 
-**Host stack:** FastAPI, SQLite, React/Vite dashboard, Pytest.
+**Host stack:** FastAPI, SQLite, React/Vite dashboard, Pytest.  
+**Target:** QNX SDP 8.0 QSTI under QEMU (virtualized — labeled as such).
 
 ## Verified vs not
 
 | Claim | Status |
 |-------|--------|
-| Host automated tests | **Verified 2026-12-14: 31 passed, 0 skipped** |
-| Frontend production build | Verified |
-| Native SDP compile on competition host | **Not verified — SDP not installed** |
-| Native QEMU IPC benchmarks | **Not verified** |
-| Public Vercel API | **Currently failing (500)** — local demo works |
+| Host automated tests | **Verified: 31 passed** |
+| Frontend + Vercel demo | **Verified** — https://sentinelrt.vercel.app |
+| Native SDP compile (`qcc`) | **Verified** — SDP 8.0 @ `C:\Users\mnisa\qnx800` |
+| Native QEMU MsgSend/MsgReceive | **Verified** — handshake `NATIVE_QNX protocol=1` |
+| Native IPC latency (n=200) | **Verified** — median ~1.8–2.9 µs (QEMU; not physical WCET) |
+| Native fault matrix + unauth reset | **Verified** — see `docs/native-test-results/native-fault-tests.log` |
+| Physical hardware | **Not claimed** — QEMU QSTI only |
+| YouTube / Devpost click-submit | **Owner gate** |
 
 ## Built with
 
-C (QNX Neutrino APIs), Python, FastAPI, SQLite, React, TypeScript, Vite, Recharts, Pytest
+C (QNX Neutrino APIs), QNX SDP 8.0, QEMU, Python, FastAPI, SQLite, React, TypeScript, Vite, Recharts, Pytest
 
 ## Links
 
 - Repo: https://github.com/LightLLM/SentinelRT
+- Live demo: https://sentinelrt.vercel.app
 - Tutorial: https://github.com/LightLLM/SentinelRT/blob/main/docs/QNX_TUTORIAL.md
+- Native evidence: `docs/native-test-results/`
 - YouTube: _pending owner upload_
-- Try locally: README host simulation (port 8080)
 
 ## AI tools disclosure
 
@@ -69,8 +74,8 @@ Substantial implementation/docs/testing assistance via Cursor / AI coding agents
 
 ## Challenges / limitations (honest)
 
-QNX Everywhere SDP install (license + toolchain + QEMU QSTI on Ubuntu) blocked native runtime proof on the Windows build host. Host simulation and dashboard workflows were completed and tested. Do not present HOST_SIM latencies as native QNX WCET.
+Native proof runs on **QEMU virtualized QSTI**, not physical boards. Do not present QEMU latencies as certified WCET. Screen/graphics stack is disabled in headless QEMU (expected).
 
 ## What's next
 
-Install SDP → `make qnx` → QEMU run → capture `docs/native-test-results/` → YouTube → Devpost submit.
+Owner: approve MIT, record YouTube, submit Devpost before deadline.

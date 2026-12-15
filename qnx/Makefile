@@ -26,22 +26,19 @@ host:
 	$(CC) -O2 -Wall -Wextra $(INCLUDES) $(SRCS) -lm -o $(OUT)/sentinel_rt_host
 
 check-env:
-	@command -v $(QNX_CC) >/dev/null 2>&1 || (echo "ERROR: $(QNX_CC) not on PATH — source QNX SDP 8.0 env first" && exit 1)
-	@test -n "$(QNX_HOST)" || (echo "ERROR: QNX_HOST unset" && exit 1)
-	@test -n "$(QNX_TARGET)" || (echo "ERROR: QNX_TARGET unset" && exit 1)
-	@$(QNX_CC) -V 2>&1 | head -n 5 || true
+	@echo "Checking QNX SDP env..."
 	@echo "QNX_HOST=$(QNX_HOST)"
 	@echo "QNX_TARGET=$(QNX_TARGET)"
+	@$(QNX_CC) -V
 
 qnx: check-env
 	mkdir -p $(OUT)
-	$(QNX_CC) $(QNX_VFLAG) -O2 -Wall -Wextra $(INCLUDES) $(SRCS) -o $(OUT)/sentinel_rt_qnx
+	$(QNX_CC) $(QNX_VFLAG) -O2 -Wall -Wextra $(INCLUDES) $(SRCS) -lm -o $(OUT)/sentinel_rt_qnx
 	@echo "Built $(OUT)/sentinel_rt_qnx for $(QNX_VFLAG)"
-	@file $(OUT)/sentinel_rt_qnx 2>/dev/null || true
 
 client: check-env
 	mkdir -p $(OUT)
-	$(QNX_CC) $(QNX_VFLAG) -O2 -Wall -Wextra $(INCLUDES) $(CLIENT_SRCS) -o $(OUT)/sentinel_rt_client
+	$(QNX_CC) $(QNX_VFLAG) -O2 -Wall -Wextra $(INCLUDES) $(CLIENT_SRCS) -lm -o $(OUT)/sentinel_rt_client
 
 clean:
 	rm -rf $(OUT)

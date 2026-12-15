@@ -1,24 +1,7 @@
-SentinelRT — Host environment capture
-Captured: 2026-12-14 (America/Los_Angeles)
-
-=== Host OS ===
-Windows 10 build 26300
-WSL2 Ubuntu present (kernel 5.15.167.4-microsoft-standard-WSL2)
-
-=== Toolchain inventory ===
-Python: 3.11.15
-Node.js: v24.13.0 (prior session)
-Git: present
-GitHub: https://github.com/LightLLM/SentinelRT (public)
-
-=== QNX SDP 8.0 ===
-qcc: MISSING (Windows PATH)
-q++: MISSING
-QNX_HOST: unset
-QNX_TARGET: unset
-WSL: qcc missing; no ~/qnx800; no /opt/qnx*
-QEMU: qemu-system-x86_64 MISSING on Windows PATH
-
-=== Conclusion ===
-NATIVE_QNX cross-compile and QEMU execution: BLOCKED
-Owner must complete docs/QNX_INSTALL_OWNER_STEPS.md (myQNX + SDP + QSTI on Ubuntu 22.04/24.04)
+SentinelRT native environment — 2026-12-14T21:33:22.8215626-07:00
+Host: Windows + QEMU 11.1.0 (virtualized QSTI — NOT physical HW)
+Target: QNX qnxqemu 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
+SDP: C:\Users\mnisa\qnx800 baseline com.qnx.qnx800 + quickstart.qemu
+QEMU: Windows SoftwareFreedomConservancy.QEMU 11.1.0, 1GB RAM, user networking hostfwd :2222->22
+SSH: qnxuser@127.0.0.1:2222
+Binaries: qnx/out/sentinel_rt_qnx + sentinel_rt_client (ELF x86_64 QNX)

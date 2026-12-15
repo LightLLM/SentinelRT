@@ -1,17 +1,20 @@
 # Owner Approvals Required
 
-Do **not** treat these as completed until you explicitly reply.
+| # | Item | Status |
+|---|------|--------|
+| 1 | myQNX + Everywhere license | **DONE** |
+| 2 | QSC / SDP / QSTI + QEMU | **DONE** — native proof captured |
+| 3 | Final MIT license grant | **PENDING YOU** |
+| 4 | Confirm no Seeknimbly proprietary material in repo | **PENDING YOU** |
+| 5 | YouTube demo upload | **PENDING YOU** |
+| 6 | Vercel public demo | **DONE** — https://sentinelrt.vercel.app |
+| 7 | Devpost eligibility declarations | **PENDING YOU** |
+| 8 | Final Devpost submission click | **PENDING YOU** |
+| 9 | GitHub push | **DONE** (further commits may follow) |
 
-| # | Item | Why | Status |
-|---|------|-----|--------|
-| 1 | myQNX login + QNX Everywhere license accept/deploy | Required for SDP download | **PENDING YOU** |
-| 2 | Admin install of QNX Software Center / SDP / QEMU packages | May need elevation | **PENDING YOU** |
-| 3 | Final MIT license grant (`LICENSE`) | Legal publication | **PENDING YOU** |
-| 4 | Confirm no proprietary Seeknimbly / customer material in repo | Compliance | **PENDING YOU** |
-| 5 | Public YouTube demo upload | Public media | **PENDING YOU** |
-| 6 | Vercel redeploy / keep public demo | Current production API returns 500 | **PENDING YOU** (site previously deployed at your request; API now failing) |
-| 7 | Devpost eligibility & personal declarations | Contest rules | **PENDING YOU** |
-| 8 | Final Devpost submission click | Contest rules | **PENDING YOU** |
-| 9 | Push final-release git commit to GitHub | You asked for review-before-push | **PENDING YOU** |
+## Native path — COMPLETE (virtualized)
 
-Independent engineering continues without waiting, except where blocked on #1–#2 for native evidence.
+- SDP 8.0 + `qcc` cross-compile
+- QNX 8.0.0 in QEMU QSTI
+- Engine online + MsgSend latency + full fault matrix
+- Evidence under `docs/native-test-results/`

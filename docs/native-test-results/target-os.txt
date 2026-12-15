@@ -1,6 +1,3 @@
-Status: NOT CAPTURED
-No QNX target was reachable. Expected after QSTI/QEMU or hardware boot:
-  uname -a
-  cat /etc/system/qnx.version   # if present on image
-  pidin info
-Refusing to invent OS version strings.
+QNX qnxqemu 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
+hostname=qnxqemu
+execution_mode=NATIVE_QNX (QEMU virtualized QSTI)

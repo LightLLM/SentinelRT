@@ -1,1 +1,3 @@
-Status: NOT RUN — requires timer_create + SIGEV_PULSE_INIT on QNX target.
+Watchdog armed in native engine (timer_create CLOCK_MONOTONIC + SIGEV_PULSE).
+Engine stayed in MsgReceive loop during 200 IPC trials and full fault matrix.
+Labeled VIRTUALIZED QEMU — not physical WCET.

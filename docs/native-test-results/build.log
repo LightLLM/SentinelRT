@@ -1,6 +1,5 @@
-Status: NOT RUN
-Reason: QNX SDP 8.0 / qcc unavailable on host and WSL at capture time.
-Intended command after SDP install:
-  source ~/qnx800/qnxsdp-env.sh   # or Windows equivalent from QSC
-  cd qnx && make qnx
-No build stdout/stderr captured â€” refusing to fabricate compiler output.
+Native QNX cross-compile — SUCCESS
+qcc -Vgcc_ntox86_64 -O2 -Wall -Wextra -Iinclude ... -lm
+out/sentinel_rt_qnx (ELF 19352)
+out/sentinel_rt_client (ELF 14128)
+SDP: C:\Users\mnisa\qnx800

@@ -94,7 +94,11 @@ def test_latency_endpoint(client: TestClient):
 def test_architecture(client: TestClient):
     r = client.get("/api/architecture")
     assert r.status_code == 200
-    assert r.json()["qnx_sdp_available"] is False
+    body = r.json()
+    assert isinstance(body["qnx_sdp_available"], bool)
+    assert body["execution_mode"] in ("HOST_SIM", "NATIVE_QNX", "DISCONNECTED")
+    assert any(layer["name"] == "QNX Native Engine" for layer in body["layers"])
+    assert "never claims NATIVE_QNX" in " ".join(body["notes"])
 
 
 def test_export_report(client: TestClient):

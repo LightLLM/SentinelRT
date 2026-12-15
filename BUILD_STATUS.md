@@ -1,27 +1,25 @@
 # SentinelRT — Build Status
 
 **Last updated:** 2026-12-14  
-**Base commit:** `82e5f32` (+ local uncommitted final-release hardening; **not pushed** pending owner review)  
+**Commit:** see `git log -1` on `main`  
 **Deadline:** 2026-12-15 11:00 AM PT
 
-## Verified today
+## Verified
 
 | Check | Result |
 |-------|--------|
-| `pytest tests/ -v` (API on :8080) | **31 passed**, 0 skipped, 3 warnings |
-| `frontend` `npm run build` | **PASS** |
-| Local `/api/health` | HOST_SIM ok |
-| Vercel `/api/health` | **FAIL** 500 FUNCTION_INVOCATION_FAILED |
-| QNX `qcc` / QEMU | **MISSING** |
+| `pytest tests/ -v` | **31 passed** |
+| Frontend production build | **PASS** |
+| Local API `:8080` + UI `:5173` | **UP** |
+| Vercel https://sentinelrt.vercel.app | **healthy** |
+| QNX SDP 8.0 / `qcc` | **INSTALLED** |
+| Native QEMU QSTI engine + fault matrix | **PASS** |
+| Native IPC latency (n=100–200) | **PASS** (virtualized) |
 
-## Native source
+## Remaining
 
-Hardened this session (local): MsgInfo bounds, TimerTimeout receive, pulse vs command, monotonic dt, watchdog coid cleanup, auth gates, threshold validation. Runtime still **UNVERIFIED**.
+See `docs/GAPS_AND_ROADMAP.md` — owner YouTube/Devpost/MIT; optional live UI↔native bridge.
 
 ## Submission
 
-See `docs/FINAL_RELEASE_REPORT.md` — **NOT READY** until SDP native evidence + owner approvals (license, YouTube, Devpost).
-
-## Owner blockers
-
-`docs/QNX_INSTALL_OWNER_STEPS.md` · `docs/OWNER_APPROVALS.md`
+Engineering evidence ready. Final Devpost **submit click** still owner-gated (`docs/OWNER_APPROVALS.md`).

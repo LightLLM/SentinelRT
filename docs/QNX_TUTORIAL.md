@@ -4,9 +4,9 @@
 Tutorial URL for Devpost Best Codelab field:  
 https://github.com/LightLLM/SentinelRT/blob/main/docs/QNX_TUTORIAL.md
 
-> Status: Instructions drafted against official QNX Everywhere docs.  
-> **End-to-end execution on this workstation is BLOCKED until SDP 8.0 is installed.**  
-> Expected output samples below are illustrative until replaced with measured logs in `docs/native-test-results/`.
+> Status: **Executed on this project** — SDP 8.0 + QEMU QSTI.  
+> Measured logs live in `docs/native-test-results/` (virtualized — not physical WCET).  
+> Follow steps below to reproduce on your machine.
 
 ## Learning objectives
 

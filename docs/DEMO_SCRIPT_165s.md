@@ -11,7 +11,10 @@ Do not upload to YouTube without owner approval.
 | 1:15–1:30 | Unauthorized reset denied |
 | 1:30–1:45 | Clear + supervisor reset → IDLE |
 | 1:45–2:00 | AI outage → rule fallback; latch unchanged |
-| 2:00–2:20 | Evidence: host tests 31 passed; native blocked **or** show real QNX logs if available |
-| 2:20–2:45 | GitHub URL + disclaimer: simulation, not certified safety |
+| 2:00–2:20 | Evidence: host **31/31**; native QEMU: handshake + fault latch + latency CSV |
+| 2:20–2:45 | GitHub + Vercel URLs; disclaimer: QEMU virtualized, **not** certified safety |
 
-If native QNX is still unavailable on camera, say so explicitly — do not fake terminals.
+**Video setup (ready):**
+- Dashboard: http://127.0.0.1:5173 (API :8080) or https://sentinelrt.vercel.app
+- Native proof window: SSH `qnxuser@127.0.0.1 -p 2222` with engine running; show `~/sentinel_rt_client fault`
+- Say clearly: native runs on **QEMU QSTI**, not physical hardware.

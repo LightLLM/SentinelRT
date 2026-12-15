@@ -294,8 +294,9 @@ export default function App() {
       </div>
 
       <footer className="footnote">
-        SentinelRT demonstration — not a certified industrial safety system. Competition: QNX
-        Everywhere Hackathon · protocol v{arch?.protocol_version ?? 1} · seq {t?.seq ?? 0}
+        SentinelRT v1.1 demonstration — not a certified industrial safety system. Mode badge shows
+        HOST_SIM until a live native handshake. Native QNX proven on QEMU QSTI (see repo evidence).
+        QNX Everywhere Hackathon · protocol v{arch?.protocol_version ?? 1} · seq {t?.seq ?? 0}
       </footer>
     </div>
   );

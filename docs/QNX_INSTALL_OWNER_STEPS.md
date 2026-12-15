@@ -1,6 +1,9 @@
-# Owner Action Required — Install QNX SDP 8.0
+# QNX SDP 8.0 Install Steps
 
-Native compilation and target execution are **BLOCKED** until these steps complete.
+**Project status:** SDP + QSTI + QEMU native proof **completed** on the competition workstation  
+(`C:\Users\mnisa\qnx800`, evidence in `docs/native-test-results/`).
+
+Use this guide to **reproduce** the install on another machine:
 
 Official sources only (no unauthorized images):
 

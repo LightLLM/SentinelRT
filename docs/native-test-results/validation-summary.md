@@ -1,12 +1,11 @@
-# Validation Summary — 2026-12-14
+# Validation summary — 2026-12-14
 
-| Area | Result |
+| Area | Status |
 |------|--------|
-| Host pytest | **31 passed**, 0 skipped (API up) |
-| Frontend build | PASS |
-| Native SDP | BLOCKED |
-| Native run/bench | NOT RUN |
-| Vercel API | FAIL (500) |
-| Push/submit | Deferred for owner review |
-
-See `docs/FINAL_RELEASE_REPORT.md`.
+| Host pytest | **31 PASSED** |
+| Native SDP / qcc | **VERIFIED** |
+| Native QEMU run | **VERIFIED** |
+| Native fault matrix | **VERIFIED** |
+| Native latency CSV | **VERIFIED** (QEMU) |
+| Vercel API | **OK** |
+| Live UI native mode | HOST_SIM default (bridge gap — see GAPS_AND_ROADMAP) |
